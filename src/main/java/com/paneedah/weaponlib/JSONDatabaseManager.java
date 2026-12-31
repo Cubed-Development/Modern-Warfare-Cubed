@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import org.apache.commons.codec.binary.Hex;
+import org.apache.commons.io.IOUtils;
 
 import java.io.*;
 import java.security.MessageDigest;
@@ -58,11 +59,12 @@ public abstract class JSONDatabaseManager {
     }
 
     public static byte[] getDigest(InputStream is) {
+        if (SHA_256_DIGEST == null) {
+            return null;
+        }
+
         try {
-            // Read our input stream into the byte array.
-            byte[] byteArray = new byte[is.available()];
-            is.read(byteArray);
-            return byteArray;
+            return SHA_256_DIGEST.digest(IOUtils.toByteArray(is));
         } catch (IOException e) {
             LOGGER.error("Could not create SHA-256 digest for {}", is.toString());
             LOGGER.catching(e);
