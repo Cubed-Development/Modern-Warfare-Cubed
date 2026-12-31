@@ -5,6 +5,7 @@ import com.google.gson.JsonIOException;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 import com.paneedah.weaponlib.JSONDatabaseManager;
+import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
 import net.minecraftforge.fml.common.Loader;
@@ -105,29 +106,9 @@ public class CraftingFileManager extends JSONDatabaseManager {
             return null;
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
 
-        try {
-            if (loadingStatus == 2) {
-                // Custom mode
-
-                FileInputStream fis = new FileInputStream(MAIN_FILE);
-
-                int avaliable = fis.available();
-
-                for (int i = 0; i < avaliable; ++i)
-                    baos.write(fis.read());
-
-                fis.close();
-
-            } else if (loadingStatus == 1) {
-                // Default mode
-                InputStream is = getClass().getClassLoader().getResourceAsStream(DEFAULT_CRAFTING_MAPPINGS);
-                for (int i = 0; i < is.available(); ++i)
-                    baos.write(is.read());
-                is.close();
-            }
-
-            return baos;
-
+        // Custom or default mode
+        try (InputStream is = loadingStatus == 2 ? new FileInputStream(MAIN_FILE) : getDefaultFileStream()) {
+            IOUtils.copy(is, baos);
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -350,6 +331,10 @@ public class CraftingFileManager extends JSONDatabaseManager {
 
     @SideOnly(Side.CLIENT)
     public boolean checkFileHashAndLoad(byte[] hash) {
+        // Nothing to do if we already use the same mappings as the server.
+        if (Arrays.equals(hash, currentFileHash))
+            return true;
+
         // Check if it's using the default hash.
         if (Arrays.equals(hash, getDefaultFileHash())) {
             // Load the default directory
@@ -404,8 +389,12 @@ public class CraftingFileManager extends JSONDatabaseManager {
         if (MC.isIntegratedServerRunning())
             return;
 
-        // Get the server IP
-        String serverIP = MC.getCurrentServerData().serverIP;
+        loadJSONStore(new ByteArrayInputStream(baos.toByteArray()));
+
+        // Get the server IP, without characters that are not allowed in file names (like the colon before the port).
+        // There is no server data if the game was started with the --server argument.
+        final ServerData serverData = MC.getCurrentServerData();
+        final String serverIP = serverData == null ? "unknown" : serverData.serverIP.replaceAll("[^a-zA-Z0-9.-]", "_");
 
         // Create the cache directory if it doesn't exist
         CACHE_DIR.mkdirs();

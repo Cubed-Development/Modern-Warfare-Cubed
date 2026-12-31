@@ -134,23 +134,22 @@ public class CraftingRegistry {
     public static void registerRecipe(Item item, CraftingGroup group, CraftingEntry[] entry) {
         ICraftingRecipe crafting = getHook(item);
 
-        // Sets their crafting groups
-        try {
-            crafting.setCraftingRecipe(entry);
-            crafting.setCraftingGroup(group);
-
-        } catch (Exception ignored) {
+        if (crafting == null) {
             return;
         }
 
         // If it already exists, assume we are loading a new set of recipes.
+        // This has to happen before the group changes, otherwise it stays in the old group.
         if (isRecipeRegistered(crafting)) {
             deleteRecipeRegistry(crafting);
         }
 
-        // Registers them
-        craftingMap.get(crafting.getCraftingGroup()).add(crafting);
-        categoricalLookup.get(crafting.getCraftingGroup()).put(crafting.getOutput().getTranslationKey(), crafting);
+        // Sets their crafting groups
+        crafting.setCraftingRecipe(entry);
+        crafting.setCraftingGroup(group);
+
+        // Registers them, including the hook that got deleted above
+        registerRecipe(crafting);
     }
 
     public static void registerRecipe(ICraftingRecipe crafting) {

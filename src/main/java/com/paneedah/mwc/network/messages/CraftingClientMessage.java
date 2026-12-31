@@ -21,9 +21,10 @@ public final class CraftingClientMessage implements IMessage {
 
     @Override
     public void fromBytes(final ByteBuf byteBuf) {
-        final int size = byteBuf.readInt();
+        opCode = byteBuf.readInt();
+        fileStream = new ByteArrayOutputStream();
         try {
-            byteBuf.readBytes(fileStream, size);
+            byteBuf.readBytes(fileStream, byteBuf.readableBytes());
         } catch (IOException ioException) {
             RED_LOGGER.framedError("Networking", "Failed to readVector3D file stream for craft mappings", "Bad things will happen", ioException.getMessage());
         }
