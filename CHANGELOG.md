@@ -117,6 +117,7 @@ like knowing which weapon is better or whether an attachment will be useful to y
 
 - Fixed the default craftingmappings.json
 - Fixed the position of the RPG-7 and M202 projectiles
+- Fixed grenade fragments only hitting targets on some sides of the grenade and being multiplied by `explosionDamage`
 - Fixed compatibility with GroovyScript 1.2+
 - Fixed certain sounds not being registered:
   - revolver_reload
