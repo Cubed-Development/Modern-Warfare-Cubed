@@ -5,7 +5,6 @@ import com.paneedah.mwc.utils.MWCUtil;
 import com.paneedah.mwc.utils.VectorUtil;
 import com.paneedah.weaponlib.Explosion;
 import com.paneedah.weaponlib.ModContext;
-import com.paneedah.weaponlib.config.ModernConfigManager;
 import io.netty.buffer.ByteBuf;
 import dev.redstudio.redcore.math.vectors.Vector3D;
 import net.minecraft.block.Block;
@@ -154,14 +153,13 @@ public class EntityGrenade extends AbstractEntityGrenade {
                 modContext.getExplosionSound());
 
         List<?> nearbyEntities = world.getEntitiesWithinAABBExcludingEntity(this,
-                this.getEntityBoundingBox().expand(5, 5, 5));
+                this.getEntityBoundingBox().grow(5));
 
-        float damageCoefficient = (float) ModernConfigManager.explosionDamage;
-        float effectiveRadius = itemGrenade.getEffectiveRadius() * damageCoefficient; // 5 block sphere with this entity as a center
+        float effectiveRadius = itemGrenade.getEffectiveRadius(); // 5 block sphere with this entity as a center
         float fragmentDamage = itemGrenade.getFragmentDamage();
 
-        float configuredFragmentCount = itemGrenade.getFragmentCount() * damageCoefficient;
-        for (int i = 0; i < configuredFragmentCount; i++) {
+        int fragmentCount = itemGrenade.getFragmentCount();
+        for (int i = 0; i < fragmentCount; i++) {
             double x = (rand.nextDouble() - 0.5) * 2;
             double y = (rand.nextDouble() - 0.5) * 2;
             double z = (rand.nextDouble() - 0.5) * 2;
