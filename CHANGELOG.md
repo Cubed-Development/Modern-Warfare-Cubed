@@ -126,7 +126,7 @@ like knowing which weapon is better or whether an attachment will be useful to y
   - m40a6_boltaction
   - m200_intervention_boltaction
 - Fixed somewhat of a race condition in the management of the state history (used for rendering)
-- Fixed soldiers never spawning, even with `soldierSpawn` above 0
+- Fixed soldiers never spawning, even with `soldierSpawn` at 1.0 or above
 - Fixed fire mode icon being cut off at the top
 - Fixed fire mode icon being offset for each fire mode
 - Fixed fire mode key not doing well with longer key names
