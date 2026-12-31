@@ -429,7 +429,8 @@ public class EntityConfiguration {
 
 
             WeightedOptions.Builder<EnumDifficulty, Equipment> equipmentOptionsBuilder = new WeightedOptions.Builder<>();
-            if (ModernConfigManager.terroristEquipmentConfiguration == null || ModernConfigManager.terroristEquipmentConfiguration.isEmpty()) {
+            // The setting is only meant for terrorists, all other mobs keep the equipment they are built with
+            if (!"terrorist".equals(name) || ModernConfigManager.terroristEquipmentConfiguration == null || ModernConfigManager.terroristEquipmentConfiguration.isEmpty()) {
                 equipmentOptions.forEach((key, value) -> equipmentOptionsBuilder.withOption(value.equipment, key.difficulty, value.weight));
 
             } else {
@@ -462,19 +463,7 @@ public class EntityConfiguration {
                     }
 
                     Equipment equipment = new Equipment();
-                    switch (name) {
-                        case "turret":
-                            equipment.item = Item.REGISTRY.getObject(new ResourceLocation(ID, "turretgun"));
-                            break;
-                        case "turretupgraded":
-                            equipment.item = Item.REGISTRY.getObject(new ResourceLocation(ID, "turretgunupgraded"));
-                            break;
-                        case "turretsilenced":
-                            equipment.item = Item.REGISTRY.getObject(new ResourceLocation(ID, "turretgunsilenced"));
-                            break;
-                        default:
-                            equipment.item = gun;
-                    }
+                    equipment.item = gun;
                     equipment.attachments = new ArrayList<>();
 
                     if (parts.length >= 3) {
